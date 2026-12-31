@@ -230,10 +230,25 @@ export function Sidebar({
 
         <section className="side-section" aria-label={t('Library')}>
           <div className="side-section-head">
-            <button type="button" className="side-section-toggle" onClick={toggleFolders} aria-expanded={foldersOpen}>
+            <button
+              type="button"
+              className="side-section-toggle"
+              onClick={() => onSelectView({ type: 'all' })}
+              aria-current={view.type === 'all' ? 'page' : undefined}
+              title={t('Show all photos in your library')}
+            >
               <Folder size={19} className="section-icon accent" aria-hidden="true" />
               <span className="section-label">{t('Library')}</span>
               {roots.length > 0 && <span className="section-count">{roots.length}</span>}
+            </button>
+            <button
+              type="button"
+              className={`section-chevron-btn ${foldersOpen ? 'open' : ''}`}
+              onClick={toggleFolders}
+              aria-expanded={foldersOpen}
+              aria-label={foldersOpen ? t('Collapse') : t('Expand')}
+              title={foldersOpen ? t('Collapse') : t('Expand')}
+            >
               <ChevronRight size={15} className={`section-chevron ${foldersOpen ? 'open' : ''}`} aria-hidden="true" />
             </button>
             <button

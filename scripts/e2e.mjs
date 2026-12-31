@@ -260,6 +260,24 @@ try {
   assert.equal(await page.locator('.side-section[aria-label="This PC"], .side-status-row, .library-manage-btn, .library-card:not(.scanning-card)').count(), 0);
   pass('sidebar shows Library tree without Local library section', 'Folders → Library; This PC / Local library block removed');
 
+  // Clicking "Library" selects All Photos; only the right-hand arrow toggles the tree.
+  await treeRow(page, 'Pictures').locator('.tree-main').click();
+  await expectHeading(page, 'Pictures', '11 photos, 0 videos');
+  assert.equal(await page.locator('.folder-tree').count(), 1);
+  await page.locator('.side-section-toggle').click();
+  await expectHeading(page, 'All Photos', '30 photos, 0 videos');
+  assert.equal(await page.locator('.folder-tree').count(), 1, 'clicking Library must not collapse the tree');
+  assert.equal(await page.locator('.section-chevron-btn').getAttribute('aria-expanded'), 'true');
+  await page.locator('.section-chevron-btn').click();
+  await page.waitForSelector('.folder-tree', { state: 'detached' });
+  assert.equal(await page.locator('.section-chevron-btn').getAttribute('aria-expanded'), 'false');
+  await page.locator('.section-chevron-btn').click();
+  await page.waitForSelector('.folder-tree');
+  assert.equal(await page.locator('.section-chevron-btn').getAttribute('aria-expanded'), 'true');
+  await page.locator('.side-section-toggle').click();
+  await expectHeading(page, 'All Photos', '30 photos, 0 videos');
+  pass('Library header selects all photos; only its arrow collapses/expands', 'tree stays open on label click; chevron toggles');
+
   const initialTheme = await page.evaluate(() => {
     const prefs = JSON.parse(localStorage.getItem('photelly.ui.v1') ?? '{}');
     return { pref: prefs.theme, data: document.documentElement.dataset.theme };
@@ -761,6 +779,8 @@ try {
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction((previous) => document.querySelector('.viewer-filename')?.textContent !== previous, viewerStartName);
   const viewerSecondName = await page.locator('.viewer-filename').textContent();
+  await page.waitForSelector('.viewer-image.loaded', { timeout: 10000 });
+  assert.equal(await page.locator('.viewer-loading').count(), 0, 'next image should finish loading');
   await page.keyboard.press('f');
   await page.waitForSelector('.viewer-icon-btn.active-fav');
   await waitForState(page, (s) => s.favoriteIds.length === 2);
@@ -838,6 +858,8 @@ try {
   await page.waitForFunction(() => document.querySelector('.viewer-pill-btn')?.textContent?.includes('Pause'));
   await page.waitForFunction((previous) => document.querySelector('.viewer-filename')?.textContent !== previous, slideshowStart, { timeout: 9000 });
   const slideshowNext = await page.locator('.viewer-filename').textContent();
+  await page.waitForSelector('.viewer-image.loaded', { timeout: 10000 });
+  assert.equal(await page.locator('.viewer-loading').count(), 0, 'slideshow next image must not stay loading');
   await page.locator('[data-testid="photo-viewer"]').focus();
   await page.keyboard.press('Space');
   await page.waitForFunction(() => document.querySelector('.viewer-pill-btn')?.textContent?.includes('Slideshow'));

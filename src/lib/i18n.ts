@@ -131,6 +131,7 @@ const PL: Record<string, string> = {
   'Collapse': 'Zwiń',
   'Expand': 'Rozwiń',
   'Show all photos in your local library': 'Pokaż wszystkie zdjęcia w lokalnej bibliotece',
+  'Show all photos in your library': 'Pokaż wszystkie zdjęcia w bibliotece',
   'Library preferences': 'Preferencje biblioteki',
   'Finding media': 'Wyszukiwanie multimediów',
   'Looking through your folders…': 'Przeglądanie folderów…',

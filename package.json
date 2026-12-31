@@ -1,7 +1,7 @@
 {
   "name": "photelly",
   "productName": "Photelly",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Photelly — a fast Windows photo gallery inspired by the classic Microsoft Photos app.",
   "private": true,
   "author": "Photelly",

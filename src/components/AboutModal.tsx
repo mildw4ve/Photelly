@@ -68,7 +68,7 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
           <BrandLogo size={58} />
           <div>
             <h2 id="about-title">Photelly</h2>
-            <p className="about-version">Photelly 1.0.0 · {t('Photo gallery for Windows')}</p>
+            <p className="about-version">Photelly 1.1.0 · {t('Photo gallery for Windows')}</p>
           </div>
         </div>
         <p className="about-blurb">

@@ -56,9 +56,9 @@ The Settings dialog in dark mode, with the same theme and language controls:
 
 Grab the latest release from [GitHub Releases](https://github.com/mildw4ve/photelly/releases/latest):
 
-- **Portable:** [Photelly-Portable-1.0.0-x64.7z](https://github.com/mildw4ve/photelly/releases/download/v1.0.0/Photelly-Portable-1.0.0-x64.7z) — extract once with 7-Zip or Windows 11, then run `Photelly.exe`.
-- **Installer:** [Photelly-Setup-1.0.0.exe](https://github.com/mildw4ve/photelly/releases/download/v1.0.0/Photelly-Setup-1.0.0.exe) — installs Photelly with a Start Menu shortcut.
-- **Checksums:** [SHA256SUMS.txt](https://github.com/mildw4ve/photelly/releases/download/v1.0.0/SHA256SUMS.txt)
+- **Portable:** [Photelly-Portable-1.1.0-x64.7z](https://github.com/mildw4ve/photelly/releases/download/v1.1.0/Photelly-Portable-1.1.0-x64.7z) — extract once with 7-Zip or Windows 11, then run `Photelly.exe`.
+- **Installer:** [Photelly-Setup-1.1.0.exe](https://github.com/mildw4ve/photelly/releases/download/v1.1.0/Photelly-Setup-1.1.0.exe) — installs Photelly with a Start Menu shortcut.
+- **Checksums:** [SHA256SUMS.txt](https://github.com/mildw4ve/photelly/releases/download/v1.1.0/SHA256SUMS.txt)
 
 > **Portable tip:** extract the archive first — don't run the app from inside it. It starts in under a second once extracted. The download is around 95–115 MB because it bundles the Electron/Chromium runtime, so no extra WebView install is needed.
 
@@ -78,7 +78,7 @@ npm run build      # type-check, compile, and bundle
 npm start          # run the production build
 npm run package    # create installer + portable .7z in release/
 npm test           # 49 unit tests
-npm run test:e2e   # 79 end-to-end checks in the real Electron app
+npm run test:e2e   # 80 end-to-end checks in the real Electron app
 ```
 
 ## Good to know
@@ -96,7 +96,7 @@ Built with **Electron**, **React**, **TypeScript**, **Vite**, and **Sharp**. Arc
 
 The interface uses a small typed translation store (`src/lib/i18n.ts`) with hand-maintained Polish copy and generated catalogues in `src/lib/translations.ts`; `node scripts/translate-languages.mjs` refreshes the generated languages. Theme tokens live in `src/styles.css` (`:root` for dark, `html[data-theme='light']` for light); the default `system` preference follows Electron's `nativeTheme` and is mirrored to the title bar through `app:set-theme`.
 
-The GitHub social preview artwork is stored at [docs/social-preview.jpg](docs/social-preview.jpg) (1280×640 JPEG).
+The GitHub social preview artwork is stored at [docs/social-preview.jpg](docs/social-preview.jpg) (1280×640 JPEG). Example screenshots can use 28 CC0 landscape photos from Wikimedia Commons: run `node scripts/fetch-example-photos.mjs` to download them into the gitignored `tests/.tmp/example-photos` folder (the photos themselves are not committed; `scripts/make-fixtures.mjs` falls back to generated artwork when they are absent).
 
 ## License
 

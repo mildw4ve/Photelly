@@ -117,6 +117,7 @@ export function PhotoViewer({
 
   const viewerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const zoomRef = useRef(1);
   const panRef = useRef({ x: 0, y: 0 });
   const dragRef = useRef<DragState | null>(null);
@@ -246,6 +247,17 @@ export function PhotoViewer({
       return next;
     });
   }, [current?.kind, items, safeIndex]);
+
+  // A preloaded/cached image can finish before React's onLoad fires, especially when the
+  // slideshow advances to a preloaded neighbor. Re-check the mounted <img> so the viewer
+  // never sticks on the loading spinner.
+  useEffect(() => {
+    if (!current || current.kind !== 'image' || mediaLoaded || mediaError) return;
+    const image = imageRef.current;
+    if (!image || !image.complete) return;
+    if (image.naturalWidth > 0) setMediaLoaded(true);
+    else if (image.currentSrc || image.src) setMediaError(true);
+  }, [current, current?.id, current?.kind, mediaLoaded, mediaError]);
 
   // Preload the neighboring full-size images for snappy navigation.
   useEffect(() => {
@@ -538,10 +550,12 @@ export function PhotoViewer({
               <>
                 <img
                   key={current.id}
+                  ref={imageRef}
                   className={`viewer-image ${mediaLoaded ? 'loaded' : ''}`}
                   src={mediaUrl(current)}
                   alt={current.name}
                   draggable={false}
+                  decoding="async"
                   style={{ transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}
                   onLoad={() => setMediaLoaded(true)}
                   onError={() => setMediaError(true)}

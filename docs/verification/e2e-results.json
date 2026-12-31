@@ -1,5 +1,5 @@
 {
-  "passedAt": "2026-12-31T02:22:16.471Z",
+  "passedAt": "2026-12-31T04:12:57.262Z",
   "checks": [
     {
       "label": "seeded library indexed",
@@ -8,6 +8,10 @@
     {
       "label": "sidebar shows Library tree without Local library section",
       "detail": "Folders → Library; This PC / Local library block removed"
+    },
+    {
+      "label": "Library header selects all photos; only its arrow collapses/expands",
+      "detail": "tree stays open on label click; chevron toggles"
     },
     {
       "label": "default theme follows system setting",
@@ -123,7 +127,7 @@
     },
     {
       "label": "sort Largest first",
-      "detail": "first card wallpaper-bloom.png (774535 bytes)"
+      "detail": "first card desk-setup.png (3299662 bytes)"
     },
     {
       "label": "sort back to Newest first",
@@ -251,7 +255,7 @@
     },
     {
       "label": "clear thumbnail cache",
-      "detail": "302 KB freed; Clear cache disabled"
+      "detail": "1605 KB freed; Clear cache disabled"
     },
     {
       "label": "add folder via paths API deduplicates input",
@@ -263,7 +267,7 @@
     },
     {
       "label": "thumbnails regenerate on demand after cache clear",
-      "detail": "new row loaded; 34 KB rebuilt"
+      "detail": "new row loaded; 160 KB rebuilt"
     },
     {
       "label": "no renderer console errors or page errors",
@@ -295,11 +299,11 @@
     },
     {
       "label": "generated a real WebM clip with Chromium encoder",
-      "detail": "244 KB"
+      "detail": "257 KB"
     },
     {
       "label": "video card + in-app playback",
-      "detail": "WebM 960×540, 1.9s, currentTime advancing"
+      "detail": "WebM 960×540, 2.2s, currentTime advancing"
     },
     {
       "label": "video card context menu copies the file and hides Copy image",

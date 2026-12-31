@@ -14,13 +14,20 @@ Photelly gathers photos and videos from folders you choose into one clean galler
 | --- | --- |
 | ![Photelly light theme](https://raw.githubusercontent.com/mildw4ve/photelly/main/docs/screenshots/gallery-light.png) | ![Photelly settings in Polish](https://raw.githubusercontent.com/mildw4ve/photelly/main/docs/screenshots/settings-light-pl.png) |
 
+## What's new in 1.1.0
+
+- **Slideshow loading fix:** cached/preloaded images that finish before the viewer's load listener no longer leave the slideshow stuck on the loading spinner.
+- **Library header behavior:** clicking **Library** now shows all photos in the library; only the arrow on the right collapses/expands the folder tree.
+- **Fresh example screenshots:** GitHub screenshots now show 28 real CC0 landscape photos (downloaded locally from Wikimedia Commons, never committed to the repository).
+- Version 1.1.0 includes the System/Light/Dark themes, 15 languages, smoother compact scrolling, 3:2 cards, the larger 400 px grid scale, the simplified sidebar, the flat thumbnail placeholder, the MIT license and the social preview from the 1.0 line.
+
 ## Downloads
 
 | Asset | Size | Notes |
 | --- | --- | --- |
-| [`Photelly-Portable-1.0.0-x64.7z`](https://github.com/mildw4ve/photelly/releases/download/v1.0.0/Photelly-Portable-1.0.0-x64.7z) | ~95 MB | Extract once with 7-Zip or Windows 11, then run `Photelly.exe` |
-| [`Photelly-Setup-1.0.0.exe`](https://github.com/mildw4ve/photelly/releases/download/v1.0.0/Photelly-Setup-1.0.0.exe) | ~115 MB | Installer with Start Menu shortcut |
-| [`SHA256SUMS.txt`](https://github.com/mildw4ve/photelly/releases/download/v1.0.0/SHA256SUMS.txt) | — | SHA-256 checksums for both binaries |
+| [`Photelly-Portable-1.1.0-x64.7z`](https://github.com/mildw4ve/photelly/releases/download/v1.1.0/Photelly-Portable-1.1.0-x64.7z) | ~95 MB | Extract once with 7-Zip or Windows 11, then run `Photelly.exe` |
+| [`Photelly-Setup-1.1.0.exe`](https://github.com/mildw4ve/photelly/releases/download/v1.1.0/Photelly-Setup-1.1.0.exe) | ~115 MB | Installer with Start Menu shortcut |
+| [`SHA256SUMS.txt`](https://github.com/mildw4ve/photelly/releases/download/v1.1.0/SHA256SUMS.txt) | — | SHA-256 checksums for both binaries |
 
 The download size is mostly the bundled Electron/Chromium runtime (~240 MB executable before compression). All 15 interface languages are bundled in the app itself, so no extra language packs are needed.
 
@@ -49,7 +56,7 @@ The download size is mostly the bundled Electron/Chromium runtime (~240 MB execu
 ## Verification
 
 - 49 unit tests passed (including i18n catalogues, plural rules, localized date formatting, 3:2 aspect cap and the 400 px density ceiling).
-- 79 end-to-end Electron checks passed with zero renderer console/page errors, covering all 15 languages, default System theme following the OS, light/dark theme switching, native theme sync, reload persistence, flat placeholders, Library sidebar, 3:2 cards and the two-row max scale.
+- 80 end-to-end Electron checks passed with zero renderer console/page errors, covering all 15 languages, default System theme following the OS, light/dark theme switching, native theme sync, reload persistence, flat placeholders, Library selection/chevron behavior, cached slideshow loading, 3:2 cards and the two-row max scale.
 - Packaged build smoke test passed.
 - 20,000-item layout/search benchmark completed well inside interactive budgets.
 

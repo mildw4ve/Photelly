@@ -702,10 +702,27 @@ p {
   font-weight: 600;
 }
 
-.section-chevron {
-  margin-left: auto;
+.section-chevron-btn {
   flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
   color: #939ba5;
+  transition:
+    background 0.13s ease,
+    color 0.13s ease;
+}
+
+.section-chevron-btn:hover {
+  background: rgba(255, 255, 255, 0.075);
+  color: #fff;
+}
+
+.section-chevron {
+  flex: none;
+  color: inherit;
   transition: transform 0.17s var(--ease);
 }
 
@@ -3810,6 +3827,7 @@ html[data-theme='light'] .status-hint {
 
 html[data-theme='light'] .hamburger-btn:hover,
 html[data-theme='light'] .nav-row:hover,
+html[data-theme='light'] .section-chevron-btn:hover,
 html[data-theme='light'] .side-section-toggle:hover,
 html[data-theme='light'] .tree-row:hover,
 html[data-theme='light'] .side-status-row:hover,

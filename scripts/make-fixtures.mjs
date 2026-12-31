@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, rm, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,6 +7,24 @@ import sharp from 'sharp';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'tests', 'fixtures');
 const libraryDir = path.join(outDir, 'library');
+
+// Optional local CC0 landscape photos (gitignored, downloaded by fetch-example-photos.mjs).
+// When absent, the script falls back to the generated SVG artwork below so tests always run.
+const photosDir = process.env.PHOTELLY_EXAMPLE_PHOTOS_DIR ?? path.join(root, 'tests', '.tmp', 'example-photos');
+const photosManifestPath = path.join(photosDir, 'manifest.json');
+let exampleSlots = {};
+try {
+  const parsed = JSON.parse(readFileSync(photosManifestPath, 'utf8'));
+  exampleSlots = parsed?.slots ?? {};
+} catch {
+  exampleSlots = {};
+}
+function examplePhotoPath(key) {
+  const file = exampleSlots[key];
+  if (!file) return null;
+  const resolved = path.resolve(photosDir, file);
+  return existsSync(resolved) ? resolved : null;
+}
 
 await rm(outDir, { recursive: true, force: true });
 await mkdir(libraryDir, { recursive: true });
@@ -313,13 +332,22 @@ const specs = [
 ];
 
 const manifest = [];
+let realPhotoCount = 0;
 
 for (const spec of specs) {
   const outPath = path.join(libraryDir, spec.root, spec.rel);
   await mkdir(path.dirname(outPath), { recursive: true });
-  const svg = makeSvg(spec);
-  let pipeline = sharp(Buffer.from(svg));
   const ext = path.extname(spec.rel).toLowerCase();
+  const realPhoto = examplePhotoPath(`${spec.root}/${spec.rel}`);
+  let pipeline;
+  if (realPhoto) {
+    realPhotoCount += 1;
+    pipeline = sharp(realPhoto, { failOn: 'none' })
+      .rotate()
+      .resize({ width: spec.w, height: spec.h, fit: 'cover', position: 'attention' });
+  } else {
+    pipeline = sharp(Buffer.from(makeSvg(spec)));
+  }
   if (ext === '.png') pipeline = pipeline.png({ compressionLevel: 8 });
   else if (ext === '.webp') pipeline = pipeline.webp({ quality: 86 });
   else if (ext === '.tif') pipeline = pipeline.tiff({ quality: 86 });
@@ -340,9 +368,13 @@ await writeFile(path.join(libraryDir, 'Pictures', 'notes.txt'), 'Photelly ignore
 const tripsDir = path.join(outDir, 'extra', 'Trips', 'Iceland');
 await mkdir(tripsDir, { recursive: true });
 const extraSpec = { w: 1800, h: 1200, style: 'lake', palette: 'lake', date: '2026-07-14T22:10:00', seed: 901 };
-const extraSvg = makeSvg(extraSpec);
 const extraPath = path.join(tripsDir, 'reykjavik-glow.jpg');
-await sharp(Buffer.from(extraSvg)).jpeg({ quality: 86, mozjpeg: true }).toFile(extraPath);
+const extraRealPhoto = examplePhotoPath('extra/Trips/Iceland/reykjavik-glow.jpg');
+const extraPipeline = extraRealPhoto
+  ? sharp(extraRealPhoto, { failOn: 'none' }).rotate().resize({ width: extraSpec.w, height: extraSpec.h, fit: 'cover', position: 'attention' })
+  : sharp(Buffer.from(makeSvg(extraSpec)));
+if (extraRealPhoto) realPhotoCount += 1;
+await extraPipeline.jpeg({ quality: 86, mozjpeg: true }).toFile(extraPath);
 const extraDate = new Date(extraSpec.date);
 await utimes(extraPath, extraDate, extraDate);
 
@@ -353,4 +385,7 @@ await writeFile(
   'utf8',
 );
 
-console.log(`Generated ${manifest.length} fixture photos in ${libraryDir}`);
+console.log(
+  `Generated ${manifest.length} fixture photos in ${libraryDir}` +
+    (realPhotoCount > 0 ? ` (${realPhotoCount} from local CC0 example photos)` : ' (generated artwork)'),
+);

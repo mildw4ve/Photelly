@@ -445,7 +445,7 @@ export function SettingsModal({
 
         <footer className="modal-foot">
           <BrandLogo size={22} />
-          <span>Photelly 1.0.0 · {t('Photo gallery for Windows')}</span>
+          <span>Photelly 1.1.0 · {t('Photo gallery for Windows')}</span>
         </footer>
       </div>
     </div>
