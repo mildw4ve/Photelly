@@ -1,5 +1,5 @@
 {
-  "passedAt": "2026-12-31T04:12:57.262Z",
+  "passedAt": "2026-12-31T06:25:38.327Z",
   "checks": [
     {
       "label": "seeded library indexed",
@@ -299,11 +299,11 @@
     },
     {
       "label": "generated a real WebM clip with Chromium encoder",
-      "detail": "257 KB"
+      "detail": "255 KB"
     },
     {
       "label": "video card + in-app playback",
-      "detail": "WebM 960×540, 2.2s, currentTime advancing"
+      "detail": "WebM 960×540, 2.1s, currentTime advancing"
     },
     {
       "label": "video card context menu copies the file and hides Copy image",
@@ -320,6 +320,22 @@
     {
       "label": "video filter returns the clip",
       "detail": ""
+    },
+    {
+      "label": "context menu is logically ordered; Properties shows file details",
+      "detail": "single-card actions + in-app properties dialog"
+    },
+    {
+      "label": "Copy to copies the file into the chosen folder",
+      "detail": "Copied 1 file to the folder."
+    },
+    {
+      "label": "Move to moves the file and updates the library",
+      "detail": "Moved 1 file."
+    },
+    {
+      "label": "Del key + Delete menu require confirmation and move to Recycle Bin",
+      "detail": "Moved 1 file to the Recycle Bin."
     }
   ]
 }

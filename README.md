@@ -31,6 +31,7 @@ It is made for real photo collections: instant thumbnails, an easy folder tree i
 - **Favorites** — heart photos from the grid or viewer and keep them in their own view.
 - **Full-screen viewer** — zoom and pan, filmstrip, info panel, slideshow, and keyboard shortcuts.
 - **Multi-select & clipboard** — `Ctrl + click` or `Shift + click` to select; right-click to copy images or real files for File Explorer.
+- **File management** — right-click a selection for **Copy to…**, **Move to…**, **Properties** and **Delete**. Pressing `Del` (in the grid or viewer) asks for confirmation before moving files to the Recycle Bin; moves/copies handle name collisions safely.
 - **Search, sort, filter** — search names, folders, and months; sort five ways; filter photos, videos, or favorites.
 - **Video playback** — play MP4, WebM, MOV, and more, with a fallback to your default player for unsupported codecs.
 
@@ -56,9 +57,9 @@ The Settings dialog in dark mode, with the same theme and language controls:
 
 Grab the latest release from [GitHub Releases](https://github.com/mildw4ve/photelly/releases/latest):
 
-- **Portable:** [Photelly-Portable-1.1.0-x64.7z](https://github.com/mildw4ve/photelly/releases/download/v1.1.0/Photelly-Portable-1.1.0-x64.7z) — extract once with 7-Zip or Windows 11, then run `Photelly.exe`.
-- **Installer:** [Photelly-Setup-1.1.0.exe](https://github.com/mildw4ve/photelly/releases/download/v1.1.0/Photelly-Setup-1.1.0.exe) — installs Photelly with a Start Menu shortcut.
-- **Checksums:** [SHA256SUMS.txt](https://github.com/mildw4ve/photelly/releases/download/v1.1.0/SHA256SUMS.txt)
+- **Portable:** [Photelly-Portable-1.2.0-x64.7z](https://github.com/mildw4ve/photelly/releases/download/v1.2.0/Photelly-Portable-1.2.0-x64.7z) — extract once with 7-Zip or Windows 11, then run `Photelly.exe`.
+- **Installer:** [Photelly-Setup-1.2.0.exe](https://github.com/mildw4ve/photelly/releases/download/v1.2.0/Photelly-Setup-1.2.0.exe) — installs Photelly with a Start Menu shortcut.
+- **Checksums:** [SHA256SUMS.txt](https://github.com/mildw4ve/photelly/releases/download/v1.2.0/SHA256SUMS.txt)
 
 > **Portable tip:** extract the archive first — don't run the app from inside it. It starts in under a second once extracted. The download is around 95–115 MB because it bundles the Electron/Chromium runtime, so no extra WebView install is needed.
 
@@ -78,7 +79,7 @@ npm run build      # type-check, compile, and bundle
 npm start          # run the production build
 npm run package    # create installer + portable .7z in release/
 npm test           # 49 unit tests
-npm run test:e2e   # 80 end-to-end checks in the real Electron app
+npm run test:e2e   # 84 end-to-end checks in the real Electron app
 ```
 
 ## Good to know

@@ -1,4 +1,14 @@
-import { Copy, ExternalLink, FolderOpen, Image as ImageIcon, Maximize2 } from 'lucide-react';
+import {
+  Copy,
+  ExternalLink,
+  FolderInput,
+  FolderOpen,
+  FolderOutput,
+  Image as ImageIcon,
+  Info,
+  Maximize2,
+  Trash2,
+} from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MediaItem } from '../../shared/types';
 import { formatNumber } from '../lib/format';
@@ -17,6 +27,10 @@ interface ContextMenuProps {
   onClose: () => void;
   onCopyImages: (ids: string[]) => void;
   onCopyFiles: (ids: string[]) => void;
+  onCopyTo: (ids: string[]) => void;
+  onMoveTo: (ids: string[]) => void;
+  onProperties: (ids: string[]) => void;
+  onDelete: (ids: string[]) => void;
   onOpenItem: (id: string) => void;
   onOpenDefault: (id: string) => void;
   onShowInFolder: (id: string) => void;
@@ -32,6 +46,10 @@ export function ContextMenu({
   onClose,
   onCopyImages,
   onCopyFiles,
+  onCopyTo,
+  onMoveTo,
+  onProperties,
+  onDelete,
   onOpenItem,
   onOpenDefault,
   onShowInFolder,
@@ -64,7 +82,7 @@ export function ContextMenu({
     const element = menuRef.current;
     const rect = element?.getBoundingClientRect();
     const width = rect?.width || 236;
-    const height = rect?.height || 210;
+    const height = rect?.height || 380;
     const left = Math.max(8, Math.min(menu.x, window.innerWidth - width - 8));
     const top = Math.max(8, Math.min(menu.y, window.innerHeight - height - 8));
     setPosition((previous) => (previous && previous.left === left && previous.top === top ? previous : { left, top }));
@@ -145,6 +163,44 @@ export function ContextMenu({
         {heading}
       </div>
 
+      {single && (
+        <>
+          {menu.source === 'grid' && (
+            <button
+              type="button"
+              role="menuitem"
+              className="menu-item"
+              onClick={() => run(() => onOpenItem(single.id))}
+              data-action="open"
+            >
+              <Maximize2 size={15} aria-hidden="true" />
+              <span>{t('Open')}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            role="menuitem"
+            className="menu-item"
+            onClick={() => run(() => onOpenDefault(single.id))}
+            data-action="open-default"
+          >
+            <ExternalLink size={15} aria-hidden="true" />
+            <span>{t('Open in default app')}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="menu-item"
+            onClick={() => run(() => onShowInFolder(single.id))}
+            data-action="show-in-folder"
+          >
+            <FolderOpen size={15} aria-hidden="true" />
+            <span>{t('Show in File Explorer')}</span>
+          </button>
+          <div className="context-menu-divider" role="separator" />
+        </>
+      )}
+
       {imageIds.length > 0 && (
         <button
           type="button"
@@ -169,43 +225,52 @@ export function ContextMenu({
         <span>{tc('copyFiles', selected.length)}</span>
       </button>
 
-      {single && (
-        <>
-          <div className="context-menu-divider" role="separator" />
-          {menu.source === 'grid' && (
-            <button
-              type="button"
-              role="menuitem"
-              className="menu-item"
-              onClick={() => run(() => onOpenItem(single.id))}
-              data-action="open"
-            >
-              <Maximize2 size={15} aria-hidden="true" />
-              <span>{t('Open')}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            role="menuitem"
-            className="menu-item"
-            onClick={() => run(() => onShowInFolder(single.id))}
-            data-action="show-in-folder"
-          >
-            <FolderOpen size={15} aria-hidden="true" />
-            <span>{t('Show in File Explorer')}</span>
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="menu-item"
-            onClick={() => run(() => onOpenDefault(single.id))}
-            data-action="open-default"
-          >
-            <ExternalLink size={15} aria-hidden="true" />
-            <span>{t('Open in default app')}</span>
-          </button>
-        </>
-      )}
+      <button
+        type="button"
+        role="menuitem"
+        className="menu-item"
+        onClick={() => run(() => onCopyTo(selected.map((item) => item.id)))}
+        data-action="copy-to"
+      >
+        <FolderOutput size={15} aria-hidden="true" />
+        <span>{t('Copy to…')}</span>
+      </button>
+
+      <button
+        type="button"
+        role="menuitem"
+        className="menu-item"
+        onClick={() => run(() => onMoveTo(selected.map((item) => item.id)))}
+        data-action="move-to"
+      >
+        <FolderInput size={15} aria-hidden="true" />
+        <span>{t('Move to…')}</span>
+      </button>
+
+      <div className="context-menu-divider" role="separator" />
+
+      <button
+        type="button"
+        role="menuitem"
+        className="menu-item"
+        onClick={() => run(() => onProperties(selected.map((item) => item.id)))}
+        data-action="properties"
+      >
+        <Info size={15} aria-hidden="true" />
+        <span>{t('Properties')}</span>
+      </button>
+
+      <button
+        type="button"
+        role="menuitem"
+        className="menu-item danger"
+        onClick={() => run(() => onDelete(selected.map((item) => item.id)))}
+        data-action="delete"
+      >
+        <Trash2 size={15} aria-hidden="true" />
+        <span>{t('Delete')}</span>
+        <kbd className="menu-shortcut" data-key="Del" aria-hidden="true" />
+      </button>
     </div>
   );
 }

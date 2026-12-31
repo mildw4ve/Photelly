@@ -494,7 +494,14 @@ try {
   await page.waitForSelector('[data-testid="context-menu"]');
   const menu = page.locator('[data-testid="context-menu"]');
   assert.equal(await menu.locator('.context-menu-heading').textContent(), '3 items selected');
-  assert.deepEqual(await menu.locator('.menu-item').allTextContents(), ['Copy 3 images', 'Copy 3 files']);
+  assert.deepEqual(await menu.locator('.menu-item').allTextContents(), [
+    'Copy 3 images',
+    'Copy 3 files',
+    'Copy to…',
+    'Move to…',
+    'Properties',
+    'Delete',
+  ]);
   // Dismiss earlier informational toasts programmatically (no outside pointerdown, so the menu stays open).
   await page.evaluate(() => {
     for (const button of document.querySelectorAll('.toast-close')) button.click();
@@ -540,7 +547,17 @@ try {
   assert.equal(await menu.locator('.context-menu-heading').textContent(), 'forest-mist.jpg');
   assert.deepEqual(
     await menu.locator('.menu-item').allTextContents(),
-    ['Copy image', 'Copy file', 'Open', 'Show in File Explorer', 'Open in default app'],
+    [
+      'Open',
+      'Open in default app',
+      'Show in File Explorer',
+      'Copy image',
+      'Copy file',
+      'Copy to…',
+      'Move to…',
+      'Properties',
+      'Delete',
+    ],
   );
   pass('right-clicking an unselected card narrows selection to that card', 'forest-mist.jpg context menu');
 
@@ -832,7 +849,16 @@ try {
   assert.equal(await viewerMenu.locator('.context-menu-heading').textContent(), 'golden-hour.jpg');
   assert.deepEqual(
     await viewerMenu.locator('.menu-item').allTextContents(),
-    ['Copy image', 'Copy file', 'Show in File Explorer', 'Open in default app'],
+    [
+      'Open in default app',
+      'Show in File Explorer',
+      'Copy image',
+      'Copy file',
+      'Copy to…',
+      'Move to…',
+      'Properties',
+      'Delete',
+    ],
   );
   await page.keyboard.press('Escape');
   await page.waitForSelector('[data-testid="context-menu"]', { state: 'detached' });
@@ -1379,6 +1405,100 @@ try {
   assert.ok((await page.locator('.page-subtitle').textContent())?.startsWith('1 result · 0 photos, 1 video'));
   await page.keyboard.press('Escape');
   pass('video filter returns the clip', '');
+
+  // File operations from the context menu: Properties, Copy to, Move to, Delete + Del confirm.
+  await page.getByRole('button', { name: /^Filter photos/ }).click();
+  await page.locator('.popover .segment').filter({ hasText: 'All' }).click();
+  await page.keyboard.press('Escape');
+  await waitForState(page, (s) => s.items.length === 31 && !s.scanning);
+  const opsSearch = page.locator('.titlebar-search input');
+  const copyDest = path.join(tmp, 'fileops-copy');
+  const moveDest = path.join(tmp, 'fileops-move');
+  await rm(copyDest, { recursive: true, force: true });
+  await rm(moveDest, { recursive: true, force: true });
+  await mkdir(copyDest, { recursive: true });
+  await mkdir(moveDest, { recursive: true });
+
+  const waitForSingleCard = async (needle) => {
+    await opsSearch.fill(needle);
+    await page.waitForFunction(
+      (text) => {
+        const hits = [...document.querySelectorAll('.photo-card .photo-card-hit')];
+        return hits.length === 1 && (hits[0].getAttribute('aria-label') ?? '').includes(text);
+      },
+      needle,
+    );
+  };
+  const openCardMenu = async () => {
+    await page.locator('.photo-card .photo-card-hit').first().click({ button: 'right' });
+    await page.waitForSelector('[data-testid="context-menu"]');
+    return page.locator('[data-testid="context-menu"]');
+  };
+
+  await waitForSingleCard('quiet-lake');
+  let opsMenu = await openCardMenu();
+  assert.deepEqual(
+    await opsMenu.locator('.menu-item').evaluateAll((els) => els.map((el) => el.getAttribute('data-action'))),
+    ['open', 'open-default', 'show-in-folder', 'copy-images', 'copy-files', 'copy-to', 'move-to', 'properties', 'delete'],
+  );
+  await opsMenu.locator('[data-action="properties"]').click();
+  await page.waitForSelector('[data-testid="properties-modal"]');
+  const propertiesText = await page.locator('[data-testid="properties-modal"]').innerText();
+  assert.ok(propertiesText.includes('quiet-lake.jpg'));
+  assert.ok(propertiesText.includes('1600 × 1200'));
+  assert.ok(propertiesText.includes('Location') && propertiesText.includes('Date added') && propertiesText.includes('Total size') === false);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[data-testid="properties-modal"]', { state: 'detached' });
+  pass('context menu is logically ordered; Properties shows file details', 'single-card actions + in-app properties dialog');
+
+  await openCardMenu();
+  await app.evaluate(({ dialog }, target) => {
+    globalThis.__photellyOriginalOpenDialog = dialog.showOpenDialog;
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [target] });
+  }, copyDest);
+  await page.locator('[data-testid="context-menu"] [data-action="copy-to"]').click();
+  const copyToToast = await toastText(page, 'Copied 1 file to the folder.');
+  await access(path.join(copyDest, 'quiet-lake.jpg'));
+  assert.equal((await getState(page)).items.length, 31, 'copying outside the library must not change the index');
+  pass('Copy to copies the file into the chosen folder', copyToToast);
+
+  await waitForSingleCard('autumn-road');
+  const autumnPath = path.join(manifest.libraryDir, 'Pictures', 'Camera', '2026-11', 'autumn-road.jpg');
+  await access(autumnPath);
+  await openCardMenu();
+  await app.evaluate(({ dialog }, target) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [target] });
+  }, moveDest);
+  await page.locator('[data-testid="context-menu"] [data-action="move-to"]').click();
+  const moveToToast = await toastText(page, 'Moved 1 file.');
+  await access(path.join(moveDest, 'autumn-road.jpg'));
+  await assert.rejects(access(autumnPath));
+  await waitForState(page, (s) => s.items.length === 30 && !s.scanning);
+  await app.evaluate(({ dialog }) => {
+    if (globalThis.__photellyOriginalOpenDialog) dialog.showOpenDialog = globalThis.__photellyOriginalOpenDialog;
+  });
+  pass('Move to moves the file and updates the library', moveToToast);
+
+  await waitForSingleCard('forest-mist');
+  const forestPath = path.join(manifest.libraryDir, 'Pictures', 'Camera', '2026-12', 'forest-mist.jpg');
+  await access(forestPath);
+  await page.locator('.photo-card .photo-card-hit').first().click({ modifiers: ['Control'] });
+  await page.waitForFunction(() => document.querySelectorAll('.photo-card.selected').length === 1);
+  await page.keyboard.press('Delete');
+  await page.waitForSelector('[data-testid="delete-confirm"]');
+  const confirmText = await page.locator('[data-testid="delete-confirm"]').innerText();
+  assert.ok(confirmText.includes('Delete 1 file?') && confirmText.includes('forest-mist.jpg'));
+  await page.locator('.confirm-actions .ghost-btn').click();
+  await page.waitForSelector('[data-testid="delete-confirm"]', { state: 'detached' });
+  await access(forestPath);
+  await page.keyboard.press('Delete');
+  await page.waitForSelector('[data-testid="delete-confirm"]');
+  await page.locator('.confirm-actions .danger-btn').click();
+  const deleteToast = await toastText(page, 'Moved 1 file to the Recycle Bin.');
+  await waitForState(page, (s) => s.items.length === 29 && !s.scanning);
+  await assert.rejects(access(forestPath));
+  await opsSearch.fill('');
+  pass('Del key + Delete menu require confirmation and move to Recycle Bin', deleteToast);
 
   assert.deepEqual(problems, [], `renderer reported errors:\n${problems.join('\n')}`);
 } finally {

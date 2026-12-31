@@ -11,10 +11,22 @@ import {
   session,
   shell,
 } from 'electron';
-import type { AddResult, AppTheme, CacheInfo, CopyResult, FavoriteChange, LibraryState, MediaItem, RemoveResult } from '../shared/types';
+import type {
+  AddResult,
+  AppTheme,
+  CacheInfo,
+  CopyResult,
+  DestinationDialogOptions,
+  FavoriteChange,
+  FileOpResult,
+  LibraryState,
+  MediaItem,
+  RemoveResult,
+} from '../shared/types';
 import { copyPathsToClipboard, copyPngToClipboard } from './clipboard';
 import { LibraryService } from './library';
 import { MediaService } from './media';
+import { pathKey } from './util';
 
 const APP_NAME = 'Photelly';
 const TITLE_BAR_HEIGHT = 44;
@@ -230,6 +242,119 @@ function registerIpc(): void {
     );
     return { count: images.length, imageCount: images.length, mode: 'images' };
   });
+
+  const pickDestination = async (options: DestinationDialogOptions | undefined): Promise<string | null> => {
+    const parent = BrowserWindow.getFocusedWindow() ?? mainWindow ?? undefined;
+    const result = await dialog.showOpenDialog(parent!, {
+      title: typeof options?.title === 'string' && options.title ? options.title : 'Choose folder',
+      buttonLabel: typeof options?.buttonLabel === 'string' && options.buttonLabel ? options.buttonLabel : 'Select folder',
+      properties: ['openDirectory', 'createDirectory'],
+    });
+    if (result.canceled || result.filePaths.length === 0) return null;
+    return path.resolve(result.filePaths[0]);
+  };
+
+  const uniqueDestination = async (dir: string, name: string): Promise<string> => {
+    const ext = path.extname(name);
+    const base = ext ? name.slice(0, -ext.length) : name;
+    let candidate = path.join(dir, name);
+    for (let index = 2; index < 10_000; index += 1) {
+      try {
+        await fs.access(candidate);
+      } catch {
+        return candidate;
+      }
+      candidate = path.join(dir, `${base} (${index})${ext}`);
+    }
+    throw new Error('Unable to choose a free file name.');
+  };
+
+  const errorTextOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+  ipcMain.handle('files:delete', async (_event, ids: unknown): Promise<FileOpResult> => {
+    if (!library) throw new Error('Library is not ready yet.');
+    const items = resolveItems(ids);
+    let count = 0;
+    let firstError = '';
+    for (const item of items) {
+      try {
+        await shell.trashItem(item.path);
+        count += 1;
+      } catch (error) {
+        firstError ||= errorTextOf(error);
+      }
+    }
+    const state = await library.rescan();
+    if (count === 0) throw new Error(firstError || 'Unable to delete the selected files.');
+    if (firstError) throw new Error(`${count} completed, then: ${firstError}`);
+    return { state, count };
+  });
+
+  ipcMain.handle(
+    'files:move',
+    async (_event, ids: unknown, options: DestinationDialogOptions | undefined): Promise<FileOpResult | null> => {
+      if (!library) throw new Error('Library is not ready yet.');
+      const items = resolveItems(ids);
+      const destination = await pickDestination(options);
+      if (!destination) return null;
+      let count = 0;
+      let firstError = '';
+      for (const item of items) {
+        try {
+          const source = path.resolve(item.path);
+          if (pathKey(path.dirname(source)) === pathKey(destination)) continue;
+          const target = await uniqueDestination(destination, path.basename(source));
+          try {
+            await fs.rename(source, target);
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'EXDEV') throw error;
+            const stat = await fs.stat(source);
+            await fs.copyFile(source, target);
+            await fs.utimes(target, stat.atime, stat.mtime).catch(() => undefined);
+            await fs.unlink(source);
+          }
+          count += 1;
+        } catch (error) {
+          firstError ||= errorTextOf(error);
+        }
+      }
+      const state = await library.rescan();
+      if (count === 0) {
+        if (firstError) throw new Error(firstError);
+        return { state, count: 0 };
+      }
+      if (firstError) throw new Error(`${count} completed, then: ${firstError}`);
+      return { state, count };
+    },
+  );
+
+  ipcMain.handle(
+    'files:copy-to',
+    async (_event, ids: unknown, options: DestinationDialogOptions | undefined): Promise<FileOpResult | null> => {
+      if (!library) throw new Error('Library is not ready yet.');
+      const items = resolveItems(ids);
+      const destination = await pickDestination(options);
+      if (!destination) return null;
+      let count = 0;
+      let firstError = '';
+      for (const item of items) {
+        try {
+          const source = path.resolve(item.path);
+          const target = await uniqueDestination(destination, path.basename(source));
+          const stat = await fs.stat(source);
+          await fs.copyFile(source, target);
+          await fs.utimes(target, stat.atime, stat.mtime).catch(() => undefined);
+          count += 1;
+        } catch (error) {
+          firstError ||= errorTextOf(error);
+        }
+      }
+      const state = library.coversPath(destination) ? await library.rescan() : library.getState();
+      if (count === 0 && firstError) throw new Error(firstError);
+      if (firstError) throw new Error(`${count} completed, then: ${firstError}`);
+      return { state, count };
+    },
+  );
 }
 
 interface StoredWindowState {

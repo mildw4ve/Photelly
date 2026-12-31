@@ -22,7 +22,7 @@ The app aggregates photos and videos from folders the user explicitly selects. F
 ### Explicit non-goals (v1)
 
 - Online sync, accounts, sharing, AI tagging, face recognition.
-- Destructive editing (crop, filters, delete) or writing metadata back into photo files.
+- Destructive editing (crop, filters, permanent delete) or writing metadata back into photo files. File delete/move/copy actions are explicit context-menu operations; delete moves to the Recycle Bin after confirmation.
 - Full EXIF editor or RAW camera decoding beyond what Sharp/Chromium support.
 - Mobile or macOS packaging.
 
@@ -230,7 +230,7 @@ Supported extensions (v1): `jpg jpeg png webp gif bmp tif tiff heic heif avif` i
 - Video stage: native `<video controls>` with range streaming; graceful unsupported-codec fallback.
 - Bottom filmstrip: horizontally scrollable mini thumbs (±25 window around current index), active accent ring, auto-scrolls to active item.
 - Info panel (toggle `I`): name, date modified, dimensions, file size, format, folder path, source; buttons "Show in File Explorer", "Open in default app".
-- Keyboard: `←/→` navigate, `Esc` close, `F` favorite, `I` info, `Space` slideshow toggle (for images), `+/-/0` zoom, `Home/End`.
+- Keyboard: `←/→` navigate, `Esc` close, `F` favorite, `I` info, `Space` slideshow toggle (for images), `+/-/0` zoom, `Home/End`, `Delete` requests confirmed Recycle Bin deletion of the current item.
 - Slideshow: 4 s per image, wraps, chrome remains available.
 
 ### Settings / manage folders modal
@@ -275,7 +275,7 @@ Favorites toggles only broadcast `{id, value}` to avoid resending a multi-megaby
 - Custom protocols only serve indexed IDs; range parser validates bounds.
 - `will-navigate` and `setWindowOpenHandler` deny unexpected navigation; permission handler denies requests.
 - CSP in production HTML (`default-src 'self'; img-src 'self' pt-thumb: pt-media: data: blob:; media-src 'self' pt-media: blob:; style-src 'self' 'unsafe-inline'`) — dev server permits Vite HMR websocket.
-- Removing a folder only edits `library.json`; no delete APIs are exposed to the renderer.
+- Removing a folder only edits `library.json` without touching disk. File mutations are allow-listed IPC operations (`files:delete`, `files:move`, `files:copy-to`): delete uses the OS Recycle Bin/Trash only after in-app confirmation; move/copy use a native folder picker with collision-safe names.
 
 ## 11. Project layout
 

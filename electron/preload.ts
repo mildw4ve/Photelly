@@ -4,7 +4,9 @@ import type {
   AppTheme,
   CacheInfo,
   CopyResult,
+  DestinationDialogOptions,
   FavoriteChange,
+  FileOpResult,
   LibraryState,
   PhotoApi,
   RemoveResult,
@@ -39,6 +41,11 @@ const api: PhotoApi = {
   openDataDir: () => ipcRenderer.invoke('shell:open-data-dir') as Promise<void>,
   copyFiles: (ids: string[]) => ipcRenderer.invoke('clipboard:copy-files', ids) as Promise<CopyResult>,
   copyImages: (ids: string[]) => ipcRenderer.invoke('clipboard:copy-images', ids) as Promise<CopyResult>,
+  deleteItems: (ids: string[]) => ipcRenderer.invoke('files:delete', ids) as Promise<FileOpResult>,
+  moveItems: (ids: string[], options: DestinationDialogOptions) =>
+    ipcRenderer.invoke('files:move', ids, options) as Promise<FileOpResult | null>,
+  copyItemsTo: (ids: string[], options: DestinationDialogOptions) =>
+    ipcRenderer.invoke('files:copy-to', ids, options) as Promise<FileOpResult | null>,
   getPathForFile: (file: File) => webUtils.getPathForFile(file),
   onLibraryUpdated: (callback) => subscribe<LibraryState>('library-updated', callback),
   onScanProgress: (callback) => subscribe<ScanProgress | null>('scan-progress', callback),

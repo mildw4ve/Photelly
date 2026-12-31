@@ -19,32 +19,12 @@ import type { MediaItem, PhotoApi } from '../../shared/types';
 import { rootColor } from '../lib/colors';
 import { formatBytes, formatDateTime, formatDisplayPath, formatNumber, formatShortDate } from '../lib/format';
 import { useI18n } from '../lib/i18n';
+import { mediaFormatLabel } from '../lib/mediaLabel';
 import type { ToastKind } from './Toasts';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 6;
 const SLIDESHOW_INTERVAL_MS = 4000;
-
-const FORMAT_LABELS: Record<string, string> = {
-  '.jpg': 'JPEG image',
-  '.jpeg': 'JPEG image',
-  '.png': 'PNG image',
-  '.webp': 'WebP image',
-  '.gif': 'GIF image',
-  '.bmp': 'Bitmap image',
-  '.tif': 'TIFF image',
-  '.tiff': 'TIFF image',
-  '.heic': 'HEIC image',
-  '.heif': 'HEIF image',
-  '.avif': 'AVIF image',
-  '.mp4': 'MP4 video',
-  '.m4v': 'M4V video',
-  '.mov': 'QuickTime video',
-  '.webm': 'WebM video',
-  '.mkv': 'Matroska video',
-  '.avi': 'AVI video',
-  '.wmv': 'Windows Media video',
-};
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -87,6 +67,7 @@ interface PhotoViewerProps {
   api: PhotoApi;
   menuOpen: boolean;
   onToggleFavorite: (id: string, value: boolean) => void;
+  onRequestDelete: (id: string) => void;
   onItemContextMenu: (id: string, x: number, y: number) => void;
   onClose: () => void;
   onToast: (kind: ToastKind, message: string) => void;
@@ -101,6 +82,7 @@ export function PhotoViewer({
   api,
   menuOpen,
   onToggleFavorite,
+  onRequestDelete,
   onItemContextMenu,
   onClose,
   onToast,
@@ -285,6 +267,12 @@ export function PhotoViewer({
           event.preventDefault();
           onClose();
           break;
+        case 'Delete':
+          if (current) {
+            event.preventDefault();
+            onRequestDelete(current.id);
+          }
+          break;
         case 'ArrowRight':
           event.preventDefault();
           go(1);
@@ -334,7 +322,7 @@ export function PhotoViewer({
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [current, favorite, go, items.length, jump, menuOpen, onClose, onToggleFavorite, resetView, toggleSlideshow, zoomAt]);
+  }, [current, favorite, go, items.length, jump, menuOpen, onClose, onRequestDelete, onToggleFavorite, resetView, toggleSlideshow, zoomAt]);
 
   // Keep the active filmstrip item centered.
   useEffect(() => {
@@ -352,9 +340,7 @@ export function PhotoViewer({
   const tone = rootColor(current.rootId);
   const dateLabel = formatShortDate(current.mtimeMs);
   const isImage = current.kind === 'image';
-  const formatLabel = t(FORMAT_LABELS[current.ext] ?? '{ext} file', {
-    ext: current.ext.replace('.', '').toUpperCase(),
-  });
+  const formatLabel = mediaFormatLabel(current.ext, t);
 
   const toastError = (error: unknown) => onToast('error', errorMessage(error) || t('Something went wrong.'));
   const openDefault = () => {

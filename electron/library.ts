@@ -474,6 +474,10 @@ export class LibraryService {
     return this.enqueue(() => this.runScan());
   }
 
+  coversPath(targetPath: string): boolean {
+    return this.folders().some((folder) => isPathInside(targetPath, folder.path));
+  }
+
   removeFolder(folderId: string): Promise<RemoveResult> {
     return this.enqueue(async () => {
       const folder = this.folders().find((entry) => entry.id === folderId);

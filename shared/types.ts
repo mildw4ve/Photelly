@@ -85,6 +85,16 @@ export interface RemoveResult {
   removedName: string;
 }
 
+export interface DestinationDialogOptions {
+  title: string;
+  buttonLabel: string;
+}
+
+export interface FileOpResult {
+  state: LibraryState;
+  count: number;
+}
+
 export type AppTheme = 'system' | 'dark' | 'light';
 
 export interface PhotoApi {
@@ -105,6 +115,9 @@ export interface PhotoApi {
   openDataDir(): Promise<void>;
   copyFiles(ids: string[]): Promise<CopyResult>;
   copyImages(ids: string[]): Promise<CopyResult>;
+  deleteItems(ids: string[]): Promise<FileOpResult>;
+  moveItems(ids: string[], options: DestinationDialogOptions): Promise<FileOpResult | null>;
+  copyItemsTo(ids: string[], options: DestinationDialogOptions): Promise<FileOpResult | null>;
   getPathForFile(file: File): string;
   onLibraryUpdated(cb: (state: LibraryState) => void): () => void;
   onScanProgress(cb: (progress: ScanProgress | null) => void): () => void;

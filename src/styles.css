@@ -4523,3 +4523,248 @@ html[data-theme='light'] .drop-card strong {
 html[data-theme='light'] .drop-card > span:last-child {
   color: var(--text-2);
 }
+/* ==========================================================================
+   Context menu file actions, properties & delete confirmation
+   ========================================================================== */
+
+.menu-item.danger {
+  color: #ff8585;
+}
+
+.menu-item.danger svg {
+  color: #ff8585;
+}
+
+.menu-item.danger:hover:not(:disabled) {
+  background: rgba(255, 107, 107, 0.12);
+  color: #ff9c9c;
+}
+
+.menu-shortcut {
+  flex: none;
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.055);
+  color: #9aa2ac;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.menu-shortcut::after {
+  content: attr(data-key);
+}
+
+.danger-btn {
+  height: 34px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 7px;
+  background: #d94a4a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.14s ease;
+}
+
+.danger-btn:hover:not(:disabled) {
+  background: #c43c3c;
+}
+
+.danger-btn:disabled {
+  opacity: 0.65;
+}
+
+.confirm-modal {
+  width: min(460px, 100%);
+  padding: 20px 20px 16px;
+  gap: 14px;
+}
+
+.confirm-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.confirm-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 107, 107, 0.13);
+  color: #ff8585;
+}
+
+.confirm-titles {
+  min-width: 0;
+}
+
+.confirm-titles h2 {
+  color: #f4f6f8;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.confirm-titles p {
+  margin-top: 5px;
+  color: #9aa2ac;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.confirm-file-list {
+  margin: 0;
+  padding: 6px 8px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 132px;
+  overflow-y: auto;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c9d0d8;
+  font-size: 12px;
+}
+
+.confirm-file-list li {
+  padding: 2px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.confirm-file-list .confirm-more {
+  color: #8e96a0;
+  font-weight: 600;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.properties-modal {
+  width: min(540px, 100%);
+}
+
+.properties-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 18px;
+  overflow-y: auto;
+}
+
+.properties-list {
+  margin: 0;
+}
+
+.properties-file-list {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.properties-file-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  color: #d6dbe1;
+  font-size: 12px;
+}
+
+.properties-file-list li:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.properties-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.properties-file-size {
+  flex: none;
+  color: #8e96a0;
+  font-variant-numeric: tabular-nums;
+}
+
+.properties-foot {
+  justify-content: space-between;
+}
+
+/* Light theme overrides for the new surfaces */
+
+html[data-theme='light'] .menu-item.danger,
+html[data-theme='light'] .menu-item.danger svg {
+  color: #c53030;
+}
+
+html[data-theme='light'] .menu-item.danger:hover:not(:disabled) {
+  background: rgba(197, 48, 48, 0.1);
+  color: #b91c1c;
+}
+
+html[data-theme='light'] .menu-shortcut {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.05);
+  color: var(--text-2);
+}
+
+html[data-theme='light'] .confirm-titles h2 {
+  color: var(--text);
+}
+
+html[data-theme='light'] .confirm-titles p {
+  color: var(--text-2);
+}
+
+html[data-theme='light'] .confirm-icon {
+  background: rgba(197, 48, 48, 0.1);
+  color: #c53030;
+}
+
+html[data-theme='light'] .confirm-file-list,
+html[data-theme='light'] .properties-file-list {
+  border-color: rgba(15, 23, 42, 0.08);
+  background: rgba(15, 23, 42, 0.025);
+  color: var(--text-2);
+}
+
+html[data-theme='light'] .properties-file-list li {
+  color: var(--text);
+}
+
+html[data-theme='light'] .properties-file-list li:nth-child(odd) {
+  background: rgba(15, 23, 42, 0.025);
+}
+
+html[data-theme='light'] .properties-file-size,
+html[data-theme='light'] .confirm-file-list .confirm-more {
+  color: var(--text-3);
+}

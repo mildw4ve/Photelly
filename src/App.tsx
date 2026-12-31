@@ -13,11 +13,13 @@ import {
 import type { LibraryState, MediaItem, ScanProgress, SourceRoot } from '../shared/types';
 import { AboutModal } from './components/AboutModal';
 import { BrandLogo } from './components/Brand';
+import { ConfirmDelete } from './components/ConfirmDelete';
 import { ContextMenu, type ContextMenuRequest } from './components/ContextMenu';
 import { EmptyState, Onboarding } from './components/EmptyState';
 import { Gallery } from './components/Gallery';
 import { GalleryHeader } from './components/GalleryHeader';
 import { PhotoViewer } from './components/PhotoViewer';
+import { PropertiesModal } from './components/PropertiesModal';
 import { SettingsModal } from './components/SettingsModal';
 import { Sidebar } from './components/Sidebar';
 import { TitleBar } from './components/TitleBar';
@@ -157,6 +159,9 @@ export default function App() {
   selectedIdsRef.current = selectedIds;
   const selectionAnchorRef = useRef<string | null>(null);
   const [contextMenu, setContextMenu] = useState<ContextMenuRequest | null>(null);
+  const [propertiesIds, setPropertiesIds] = useState<string[] | null>(null);
+  const [deleteRequest, setDeleteRequest] = useState<{ ids: string[] } | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const dragDepthRef = useRef(0);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -349,6 +354,15 @@ export default function App() {
   const expanded = useMemo(() => new Set(prefs.expanded), [prefs.expanded]);
 
   const itemsById = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
+  const deleteItemsList = useMemo(() => {
+    if (!deleteRequest) return null;
+    const resolved: MediaItem[] = [];
+    for (const id of deleteRequest.ids) {
+      const item = itemsById.get(id);
+      if (item) resolved.push(item);
+    }
+    return resolved;
+  }, [deleteRequest, itemsById]);
   const searchIndex = useMemo(() => buildSearchIndex(items), [items, language]);
   const rootNames = useMemo(() => new Map((library?.roots ?? []).map((root) => [root.id, root.name])), [library?.roots]);
 
@@ -611,6 +625,78 @@ export default function App() {
     [pushToast],
   );
 
+  const requestDelete = useCallback((ids: string[]) => {
+    if (ids.length === 0) return;
+    setPropertiesIds(null);
+    setDeleteRequest({ ids });
+  }, []);
+
+  const requestDeleteOne = useCallback(
+    (id: string) => {
+      requestDelete([id]);
+    },
+    [requestDelete],
+  );
+
+  const cancelDelete = useCallback(() => {
+    if (!deleteBusy) setDeleteRequest(null);
+  }, [deleteBusy]);
+
+  const confirmDelete = useCallback(async () => {
+    if (!deleteRequest || deleteBusy) return;
+    setDeleteBusy(true);
+    try {
+      const result = await window.photelly.deleteItems(deleteRequest.ids);
+      pushToast('success', t('Moved {files} to the Recycle Bin.', { files: tc('file', result.count) }));
+      setDeleteRequest(null);
+    } catch (error) {
+      setDeleteRequest(null);
+      pushToast('error', errorText("Couldn't delete files: {error}", error));
+    } finally {
+      setDeleteBusy(false);
+    }
+  }, [deleteRequest, deleteBusy, pushToast, t, tc, errorText]);
+
+  const handleMoveTo = useCallback(
+    async (ids: string[]) => {
+      if (ids.length === 0) return;
+      try {
+        const result = await window.photelly.moveItems(ids, {
+          title: t('Move to folder'),
+          buttonLabel: t('Move here'),
+        });
+        if (!result || result.count === 0) return;
+        pushToast('success', t('Moved {files}.', { files: tc('file', result.count) }));
+      } catch (error) {
+        pushToast('error', errorText("Couldn't move files: {error}", error));
+      }
+    },
+    [pushToast, t, tc, errorText],
+  );
+
+  const handleCopyTo = useCallback(
+    async (ids: string[]) => {
+      if (ids.length === 0) return;
+      try {
+        const result = await window.photelly.copyItemsTo(ids, {
+          title: t('Copy to folder'),
+          buttonLabel: t('Copy here'),
+        });
+        if (!result || result.count === 0) return;
+        pushToast('success', t('Copied {files} to the folder.', { files: tc('file', result.count) }));
+      } catch (error) {
+        pushToast('error', errorText("Couldn't copy files to the folder: {error}", error));
+      }
+    },
+    [pushToast, t, tc, errorText],
+  );
+
+  const handleProperties = useCallback((ids: string[]) => {
+    if (ids.length > 0) setPropertiesIds(ids);
+  }, []);
+
+  const closeProperties = useCallback(() => setPropertiesIds(null), []);
+
   const collapseSidebar = useCallback(() => {
     setPrefs((previous) => ({ ...previous, sidebarCollapsed: true }));
   }, []);
@@ -849,7 +935,16 @@ export default function App() {
         return;
       }
 
-      if (viewer || settingsOpen || aboutOpen) return;
+      if (viewer || settingsOpen || aboutOpen || propertiesIds || deleteRequest) return;
+
+      if (event.key === 'Delete' && !typing && selectedIdsRef.current.size > 0) {
+        event.preventDefault();
+        const ids = filteredRef.current
+          .filter((item) => selectedIdsRef.current.has(item.id))
+          .map((item) => item.id);
+        if (ids.length > 0) requestDelete(ids);
+        return;
+      }
 
       if (modifier && key === 'a' && !typing) {
         event.preventDefault();
@@ -877,7 +972,17 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [viewer, settingsOpen, aboutOpen, commitSelected, clearSelection, handleCopyFiles]);
+  }, [
+    viewer,
+    settingsOpen,
+    aboutOpen,
+    propertiesIds,
+    deleteRequest,
+    commitSelected,
+    clearSelection,
+    handleCopyFiles,
+    requestDelete,
+  ]);
 
   // Drag and drop folders/files from Explorer.
   const dragHasFiles = (event: ReactDragEvent<HTMLDivElement>) => Array.from(event.dataTransfer.types).includes('Files');
@@ -1232,8 +1337,9 @@ export default function App() {
           favorites={favorites}
           rootNames={rootNames}
           api={window.photelly}
-          menuOpen={Boolean(contextMenu)}
+          menuOpen={Boolean(contextMenu) || Boolean(propertiesIds) || Boolean(deleteRequest)}
           onToggleFavorite={handleToggleFavorite}
+          onRequestDelete={requestDeleteOne}
           onItemContextMenu={handleViewerContextMenu}
           onClose={closeViewer}
           onToast={pushToast}
@@ -1246,9 +1352,28 @@ export default function App() {
         onClose={closeContextMenu}
         onCopyImages={copyImagesFromMenu}
         onCopyFiles={copyFilesFromMenu}
+        onCopyTo={(ids) => void handleCopyTo(ids)}
+        onMoveTo={(ids) => void handleMoveTo(ids)}
+        onProperties={handleProperties}
+        onDelete={requestDelete}
         onOpenItem={openViewer}
         onOpenDefault={handleOpenDefault}
         onShowInFolder={handleShowInFolder}
+      />
+
+      <PropertiesModal
+        ids={propertiesIds}
+        itemsById={itemsById}
+        rootNames={rootNames}
+        favorites={favorites}
+        onClose={closeProperties}
+      />
+
+      <ConfirmDelete
+        items={deleteRequest ? deleteItemsList : null}
+        busy={deleteBusy}
+        onCancel={cancelDelete}
+        onConfirm={() => void confirmDelete()}
       />
 
       <Toasts toasts={toasts} onDismiss={dismissToast} aboveFilmstrip={Boolean(viewer && viewerItems.length > 0)} />
