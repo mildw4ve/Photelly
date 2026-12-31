@@ -1,0 +1,321 @@
+{
+  "passedAt": "2026-12-31T02:22:16.471Z",
+  "checks": [
+    {
+      "label": "seeded library indexed",
+      "detail": "30 photos · 3 roots · 9 visible tree rows"
+    },
+    {
+      "label": "sidebar shows Library tree without Local library section",
+      "detail": "Folders → Library; This PC / Local library block removed"
+    },
+    {
+      "label": "default theme follows system setting",
+      "detail": "preference=system · OS dark · data-theme=dark"
+    },
+    {
+      "label": "gallery justified + virtualized",
+      "detail": "18 cards in DOM; first group \"December 2026\""
+    },
+    {
+      "label": "justified row geometry",
+      "detail": "row top 186px, height 194px"
+    },
+    {
+      "label": "folder badges removed + whole-pixel card geometry (max 3:2)",
+      "detail": "no source badges; integer pixels; widest card ≤ 1.5:1"
+    },
+    {
+      "label": "virtualized rows remount from the thumbnail cache without placeholder flicker",
+      "detail": "scrolled 2478px gallery down and back; 18 cards instantly loaded"
+    },
+    {
+      "label": "Ctrl + wheel up scales the gallery grid larger",
+      "detail": "206px → 250px; HUD \"Large250 px\""
+    },
+    {
+      "label": "Ctrl + wheel down scales the gallery grid smaller",
+      "detail": "250px → 206px"
+    },
+    {
+      "label": "Ctrl + wheel option can be disabled in Settings",
+      "detail": "density unchanged, no scale HUD"
+    },
+    {
+      "label": "Ctrl + wheel option re-enabled from Settings",
+      "detail": "saved in UI preferences"
+    },
+    {
+      "label": "Ctrl + click selects multiple cards without opening the viewer",
+      "detail": "3 selectedCopy 3 filesCopy 3 images"
+    },
+    {
+      "label": "Shift + click extends selection as a range; Ctrl + click toggles items off",
+      "detail": "3 → 5 → 3 selected"
+    },
+    {
+      "label": "right-click → Copy 3 images (multi-select)",
+      "detail": "Copied 3 images — paste in File Explorer for all files, or into an image app for the first image. · file list + bitmap verified on Windows clipboard"
+    },
+    {
+      "label": "right-click → Copy 3 files (multi-select)",
+      "detail": "Copied 3 files to the clipboard."
+    },
+    {
+      "label": "selection toolbar Copy files uses the same clipboard pipeline",
+      "detail": "Copied 3 files to the clipboard."
+    },
+    {
+      "label": "Ctrl + C copies the current selection",
+      "detail": "3 files on clipboard"
+    },
+    {
+      "label": "right-clicking an unselected card narrows selection to that card",
+      "detail": "forest-mist.jpg context menu"
+    },
+    {
+      "label": "single-card Copy image writes a bitmap to the clipboard",
+      "detail": "Copied image to the clipboard."
+    },
+    {
+      "label": "single-card Copy file writes the real file to the clipboard",
+      "detail": "Copied 1 file to the clipboard."
+    },
+    {
+      "label": "Escape clears the multi-selection",
+      "detail": "selection toolbar dismissed"
+    },
+    {
+      "label": "Ctrl + A selects all 30 items; Escape clears",
+      "detail": "30 selectedCopy 30 filesCopy 30 images"
+    },
+    {
+      "label": "subfolder selection filters gallery",
+      "detail": "Vacation photos › Canada — 3 photos"
+    },
+    {
+      "label": "deep subfolder expands and filters",
+      "detail": "Pictures › Camera › 2026-12 — 3 photos"
+    },
+    {
+      "label": "three-level folder path works",
+      "detail": "Family photos › Birthdays › Maya 7th"
+    },
+    {
+      "label": "favorite toggled from grid + Favorites view",
+      "detail": "mountain-morning.jpg"
+    },
+    {
+      "label": "search scopes to folder paths",
+      "detail": "canada → 3 results"
+    },
+    {
+      "label": "search matches file names",
+      "detail": "lake → 2 results"
+    },
+    {
+      "label": "empty search state + clear + Escape",
+      "detail": "restored 30 photos"
+    },
+    {
+      "label": "sort Name A–Z removes date groups",
+      "detail": "first card amalfi-coast.jpg"
+    },
+    {
+      "label": "sort Largest first",
+      "detail": "first card wallpaper-bloom.png (774535 bytes)"
+    },
+    {
+      "label": "sort back to Newest first",
+      "detail": "date group restored"
+    },
+    {
+      "label": "media type + favorites-only filters",
+      "detail": "Videos → empty state; Favorites only → 1 item"
+    },
+    {
+      "label": "filter reset restores library",
+      "detail": "30 photos"
+    },
+    {
+      "label": "rescan from More menu",
+      "detail": "Library is up to date."
+    },
+    {
+      "label": "About dialog opens from More and closes with Escape",
+      "detail": "12 shortcuts listed"
+    },
+    {
+      "label": "larger maximum grid scale fits only 2 rows on screen",
+      "detail": "density 400px → 2 visible rows"
+    },
+    {
+      "label": "grid density presets resize rows",
+      "detail": "comfortable 194px → large 231px → compact 136px"
+    },
+    {
+      "label": "virtualized scrolling keeps DOM small",
+      "detail": "scrollHeight 2478px · 19 cards in DOM after scroll (was 18)"
+    },
+    {
+      "label": "viewer opens full-resolution image",
+      "detail": "mountain-morning.jpg (1800px source)"
+    },
+    {
+      "label": "viewer arrow navigation",
+      "detail": "mountain-morning.jpg → golden-hour.jpg → back"
+    },
+    {
+      "label": "keyboard F favorites current photo",
+      "detail": "golden-hour.jpg added; favorites count = 2"
+    },
+    {
+      "label": "viewer zoom controls",
+      "detail": "+ + → 156% → 0 reset → double-click 200% → reset"
+    },
+    {
+      "label": "info panel + filmstrip",
+      "detail": "7 metadata rows"
+    },
+    {
+      "label": "viewer screenshot captured",
+      "detail": "golden-hour.jpg with info panel"
+    },
+    {
+      "label": "viewer right-click menu copies the image; Escape closes only the menu",
+      "detail": "Copied image to the clipboard."
+    },
+    {
+      "label": "slideshow auto-advances and pauses",
+      "detail": "golden-hour.jpg → city-dusk.jpg after 4s"
+    },
+    {
+      "label": "Escape closes viewer",
+      "detail": ""
+    },
+    {
+      "label": "TIFF preview conversion in viewer",
+      "detail": "natural width 1500px"
+    },
+    {
+      "label": "1920×1080 gallery screenshot",
+      "detail": "auto sidebar width 356px"
+    },
+    {
+      "label": "1024×720 compact layout has no clipping or overlap",
+      "detail": "sidebar 276px, actions end at 988px"
+    },
+    {
+      "label": "settings modal lists folder sources",
+      "detail": "3 roots, preferences, cache info"
+    },
+    {
+      "label": "language selector offers 15 languages",
+      "detail": "English, Polski, Deutsch, Italiano, Español, Français, Português, Русский, Українська, Čeština, Slovenčina, 中文 (简体), 日本語, हिन्दी, 한국어"
+    },
+    {
+      "label": "all 15 languages translate the UI live",
+      "detail": "settings title + document language checked for every locale"
+    },
+    {
+      "label": "Polish localization and light theme apply live in Settings",
+      "detail": "theme, language and plurals switched without reload"
+    },
+    {
+      "label": "light theme styles shell, sidebar and gallery cards",
+      "detail": "sidebar rgb(243, 244, 246), card rgb(233, 236, 240)"
+    },
+    {
+      "label": "loading thumbnails use a flat neutral placeholder in light mode",
+      "detail": "rgb(226, 229, 234), no gradient or animation"
+    },
+    {
+      "label": "dark theme restored with flat placeholder",
+      "detail": "rgb(46, 50, 56), no gradient or animation"
+    },
+    {
+      "label": "System theme follows OS appearance when selected",
+      "detail": "OS runtime resolved to dark"
+    },
+    {
+      "label": "remove folder keeps disk files",
+      "detail": "Removed “Family photos” from Photelly. Files on disk were not changed."
+    },
+    {
+      "label": "include-videos toggle rescans cleanly",
+      "detail": "off → on, still 23 items"
+    },
+    {
+      "label": "Rescan now button completes incremental scan",
+      "detail": "still 23 items"
+    },
+    {
+      "label": "clear thumbnail cache",
+      "detail": "302 KB freed; Clear cache disabled"
+    },
+    {
+      "label": "add folder via paths API deduplicates input",
+      "detail": "Trips added → 24 items"
+    },
+    {
+      "label": "main view reconciles after removals/additions",
+      "detail": "Trips visible, Family photos gone, 24 photos"
+    },
+    {
+      "label": "thumbnails regenerate on demand after cache clear",
+      "detail": "new row loaded; 34 KB rebuilt"
+    },
+    {
+      "label": "no renderer console errors or page errors",
+      "detail": ""
+    },
+    {
+      "label": "favorites persisted across restart",
+      "detail": "Open mountain-morning.jpg, Open golden-hour.jpg"
+    },
+    {
+      "label": "folders, tree expansion and sort prefs persisted",
+      "detail": "2 roots kept, Trips added, Camera expanded"
+    },
+    {
+      "label": "sidebar collapses, reveals and resizes",
+      "detail": "295px → 335px"
+    },
+    {
+      "label": "theme and language persist across reload",
+      "detail": "theme=light, language=pl"
+    },
+    {
+      "label": "fresh profile shows onboarding",
+      "detail": "no folders, clean first-run screen"
+    },
+    {
+      "label": "empty folder remains selectable with helpful state",
+      "detail": ""
+    },
+    {
+      "label": "generated a real WebM clip with Chromium encoder",
+      "detail": "244 KB"
+    },
+    {
+      "label": "video card + in-app playback",
+      "detail": "WebM 960×540, 1.9s, currentTime advancing"
+    },
+    {
+      "label": "video card context menu copies the file and hides Copy image",
+      "detail": "Copied 1 file to the clipboard."
+    },
+    {
+      "label": "library aggregates additional folders with media in place",
+      "detail": "31 items incl. 1 video across 5 roots"
+    },
+    {
+      "label": "mixed photo + video select-all distinguishes files from images",
+      "detail": "31 selectedCopy 31 filesCopy 30 images"
+    },
+    {
+      "label": "video filter returns the clip",
+      "detail": ""
+    }
+  ]
+}
